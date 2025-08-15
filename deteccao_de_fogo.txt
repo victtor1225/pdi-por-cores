@@ -1,0 +1,57 @@
+# Instalar bibliotecas necessárias
+!pip install opencv-python-headless matplotlib
+
+# Importar bibliotecas
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+from PIL import Image
+from io import BytesIO
+
+# Função para detectar fogo com base na cor (HSV)
+def detectar_fogo(imagem_bgr):
+    imagem_hsv = cv2.cvtColor(imagem_bgr, cv2.COLOR_BGR2HSV)
+
+    # Faixa de cores para detecção de fogo (ajustável conforme a imagem)
+    faixa_baixa = np.array([0, 100, 100])
+    faixa_alta = np.array([30, 255, 255])
+
+    # Máscara
+    mascara_fogo = cv2.inRange(imagem_hsv, faixa_baixa, faixa_alta)
+
+    # Resultado com a máscara aplicada
+    resultado = cv2.bitwise_and(imagem_bgr, imagem_bgr, mask=mascara_fogo)
+
+    return resultado, mascara_fogo
+
+# Upload da imagem
+uploaded = files.upload()
+
+for filename in uploaded.keys():
+    imagem = Image.open(BytesIO(uploaded[filename])).convert("RGB")
+    imagem_np = np.array(imagem)
+    imagem_bgr = cv2.cvtColor(imagem_np, cv2.COLOR_RGB2BGR)
+
+    resultado, mascara = detectar_fogo(imagem_bgr)
+
+    # Exibir imagem original
+    plt.figure(figsize=(8, 6))
+    plt.imshow(cv2.cvtColor(imagem_bgr, cv2.COLOR_BGR2RGB))
+    plt.title("Imagem Original")
+    plt.axis("off")
+    plt.show()
+
+    # Exibir máscara
+    #plt.figure(figsize=(8, 6))
+    #plt.imshow(mascara, cmap='gray')
+    #plt.title("Máscara de Fogo")
+    #plt.axis("off")
+    #plt.show()
+
+    # Exibir resultado
+    plt.figure(figsize=(8, 6))
+    plt.imshow(cv2.cvtColor(resultado, cv2.COLOR_BGR2RGB))
+    plt.title("Fogo Detectado")
+    plt.axis("off")
+    plt.show()
